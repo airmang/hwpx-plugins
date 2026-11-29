@@ -1,5 +1,15 @@
 # Changelog
 
+## [8.0.2] - 2026-11-29
+
+- python-hwpx 7.0.3 · python-hwpx-automation 8.0.2 위에서 동작합니다. MCP 도구는 128개이고 이름은 그대로입니다(도구 계약
+  `c895883d5f4350ae`).
+- `render_preview`의 HTML 미리보기가 엔진의 배치 추정(`hwpx.experimental.estimate_layout`)으로 쪽과 줄을 나누고, 표·개체·
+  머리말·꼬리말·번호·탭을 엔진이 준 자리에 그립니다. 자리를 받지 못한 요소는 근사로 그리고 그 사유와 건수를 알립니다.
+  미리보기는 추정이며, 최종 확인은 한/글에서 합니다.
+- Claude Code 번들의 잠긴 런타임이 python-hwpx 7.0.3 · python-hwpx-automation 8.0.2입니다.
+- 8.0.1은 발행하지 않았습니다. 그 판의 수정(이미 있는 `.hwp`를 덮어쓰지 않음 등)은 8.0.2에 들어 있습니다.
+
 ## [8.0.0] - 2026-11-21
 
 - 플러그인 판이 python-hwpx-automation과 같은 번호를 씁니다(8.0.0). python-hwpx 7.0.0과 python-hwpx-automation 8.0.0 위에서

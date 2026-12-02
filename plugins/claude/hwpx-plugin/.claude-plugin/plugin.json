@@ -1,13 +1,13 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "hwpx-plugin",
-  "version": "2.5.0",
-  "description": "한/글 문서(.hwpx) 글을 읽어 요약하고, 편집이 되는 hwpx-plugin 설치 방법을 알려 주는 안내판입니다. 편집 기능은 airmang/python-hwpx-automation 마켓플레이스의 hwpx-plugin에 있습니다.",
+  "version": "2.5.1",
+  "description": "한/글 문서(.hwpx)의 글을 읽어 요약하고 질문에 답하는 스킬입니다. 칸 채우기·문구 바꾸기·새 문서 만들기 같은 편집 기능은 같은 개발자의 다른 플러그인(python-hwpx-automation 프로젝트의 hwpx-plugin)에 있습니다.",
   "author": {
     "name": "airmang",
     "url": "https://github.com/airmang"
   },
-  "homepage": "https://github.com/airmang/python-hwpx-automation",
+  "homepage": "https://github.com/airmang/hwpx-plugins",
   "repository": "https://github.com/airmang/hwpx-plugins",
   "license": "Apache-2.0",
   "keywords": [

@@ -1,19 +1,21 @@
 {
   "$schema": "https://json.schemastore.org/claude-code-plugin-manifest.json",
   "name": "hwpx-plugin",
-  "version": "2.5.1",
-  "description": "한/글 문서(.hwpx)의 글을 읽어 요약하고 질문에 답하는 스킬입니다. 칸 채우기·문구 바꾸기·새 문서 만들기 같은 편집 기능은 같은 개발자의 다른 플러그인(python-hwpx-automation 프로젝트의 hwpx-plugin)에 있습니다.",
+  "version": "2.6.0",
+  "description": "한/글 문서(.hwpx·.hwp)를 읽고, 문구를 바꾸고, 표의 라벨 칸과 누름틀을 채우고, 새 문서를 만듭니다. 오픈소스 엔진 python-hwpx를 코드 실행 환경에 설치해 쓰며, 결과는 늘 새 .hwpx 파일입니다.",
   "author": {
     "name": "airmang",
     "url": "https://github.com/airmang"
   },
-  "homepage": "https://github.com/airmang/hwpx-plugins",
+  "homepage": "https://github.com/airmang/python-hwpx",
   "repository": "https://github.com/airmang/hwpx-plugins",
   "license": "Apache-2.0",
   "keywords": [
     "hwpx",
+    "hwp",
     "hangul",
-    "korean-documents"
+    "korean-documents",
+    "document-automation"
   ],
   "skills": "./skills/"
 }

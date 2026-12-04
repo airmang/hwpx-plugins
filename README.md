@@ -53,10 +53,10 @@ codex plugin add hwpx-plugin@hwpx
 ```
 
 **ChatGPT**에서는 플러그인 디렉터리(Customize → Plugins)에서 `python-hwpx`를 찾아 설치합니다. 플러그인 대신
-스킬만 올리려면 Skills → Create → Upload from your computer에서 스킬 zip(`python-hwpx-skill-<판>.zip`, 저장소의
-`scripts/build_chatgpt_skill.py`가 만듭니다)을 올립니다. Enterprise·Edu 워크스페이스는 관리자가 스킬과 스킬 올리기를
+스킬만 올리려면 Skills → Create → Upload from your computer에서 스킬 zip(`python-hwpx-skill-<판>.zip`, 소스 저장소
+`airmang/python-hwpx-automation`의 `plugins-src/scripts/build_chatgpt_skill.py`가 만듭니다)을 올립니다. Enterprise·Edu 워크스페이스는 관리자가 스킬과 스킬 올리기를
 켜 두어야 합니다. 엔진은 묶음 안에 있어 인터넷 없이 설치되지만, ChatGPT 코드 실행 환경에 `lxml`이 있어야 하고
-표 라벨 칸 채우기·새 문서 만들기에는 `pydantic`·`cryptography`도 있어야 합니다. ChatGPT에서는 결과를 늘 새
+표 라벨 칸 채우기·새 문서 만들기에는 `pydantic`도 있어야 합니다(`cryptography`는 선택 `[workflow]`/`[mcp]` 저장소에만 필요합니다). ChatGPT에서는 결과를 늘 새
 `.hwpx` 파일로 돌려주고 `.hwp`는 읽기만 합니다.
 
 Claude Code는 런타임(`python-hwpx`·`python-hwpx-automation`)을 번들의 `server/uv.lock`에 잠긴 정확한 버전으로
@@ -73,7 +73,7 @@ Claude Code는 `/plugin` → Marketplaces → `hwpx`에서 자동 업데이트�
 스킬에는 같은 버전의 `python-hwpx`·`python-hwpx-automation`이 원본 그대로 `skills/hwpx/engine/`에 들어 있고,
 MCP 도구가 없으면 스킬이 `chat-engine.md` 절차로 이 엔진을 불러와 쓰기 시작합니다(설치·인터넷 접속 없음).
 Claude Code·Cowork에서 MCP 서버가 뜨지 않을 때(`uv`가 없을 때 등)도 같은 경로를 씁니다. 환경의 Python 3.10 이상에
-`lxml`이 있어야 하며, 새 문서 만들기는 `pydantic`·`cryptography`도 있어야 합니다. 없으면 스킬이 사용자 동의를 받은 뒤
+`lxml`이 있어야 하며, 표 라벨 칸 채우기·새 문서 만들기는 `pydantic`도 있어야 합니다(`cryptography`는 선택 `[workflow]`/`[mcp]` 저장소에만 필요합니다). 없으면 스킬이 사용자 동의를 받은 뒤
 같은 Python에 그 패키지만 설치합니다(네트워크가 막힌 환경에서는 알리고 멈춥니다). 엔진 사본은 손으로
 고치지 않습니다. `plugins-dist` 작업이 `server/uv.lock`을 다시 잠글 때 같은 wheel에서 다시 풀고 파일마다 해시를 `engine/VENDOR.json`에 남기므로,
 MCP 서버와 채팅 경로는 항상 같은 엔진 버전으로 함께 바뀝니다.
@@ -90,7 +90,8 @@ MCP 서버와 채팅 경로는 항상 같은 엔진 버전으로 함께 바뀝�
 첫 MCP 실행은 Python 3.12와 패키지를 내려받느라 오래 걸려 호스트의 시작 시간 제한에 걸릴 수 있습니다. 그때는 호스트를 다시
 시작하면 설치를 이어서 끝내고, Claude Code에서는 `MCP_TIMEOUT`(밀리초) 환경 변수로 제한을 늘릴 수 있습니다.
 
-Cursor용 번들과 규칙 파일(`.mdc`)은 이 저장소에 없습니다. Cursor에서 쓰려면 canonical skill 파일(`SKILL.md`,
+Cursor용 번들과 규칙 파일(`.mdc`)은 이 저장소에 없습니다. Cursor에서 쓰려면 소스 저장소
+`airmang/python-hwpx-automation`의 `plugins-src/` 아래 canonical skill 파일(`SKILL.md`,
 `references/`, `scripts/`, `examples/`)을 `.cursor/skills/hwpx/`(또는 글로벌 `~/.cursor/skills/hwpx/`)에 직접 복사합니다.
 이 경로는 CI가 검증하지 않습니다. OpenClaw·Hermes는 각 호스트 번들([python-hwpx-automation의 `plugins-dist` 가지](https://github.com/airmang/python-hwpx-automation/tree/plugins-dist)의
 `openclaw/hwpx-plugin`, `hermes/hwpx`)에 MCP 배선 안내가 함께 들어 있습니다. 저장소 이름 `hwpx-plugins`와 설치되는
@@ -211,9 +212,9 @@ automation에서 `runtime.running`과 `runtime.restartRequired`로 실행 중인
 [CONTRIBUTING](https://github.com/airmang/hwpx-plugins/blob/main/CONTRIBUTING.md) ·
 [CHANGELOG](CHANGELOG.md)
 
-canonical `SKILL.md`·`references/`·`examples/`·`scripts/`를 편집한 뒤
-`python3 scripts/build_hwpx_plugins.py`로 호스트 번들을 재빌드하고
-`python3 scripts/validate_hwpx_plugin.py`로 검증합니다.
+이 저장소는 배포 카탈로그(`plugins-dist` 빌드 산출물)만 보관합니다. canonical `SKILL.md`·`references/`·`examples/`·`scripts/`를 편집하고
+`python3 plugins-src/scripts/build_hwpx_plugins.py` 및 `python3 plugins-src/scripts/validate_hwpx_plugin.py`로 재빌드·검증하는 작업은
+소스 저장소 [`airmang/python-hwpx-automation`](https://github.com/airmang/python-hwpx-automation)에서 진행합니다.
 
 ## 감사의 말
 

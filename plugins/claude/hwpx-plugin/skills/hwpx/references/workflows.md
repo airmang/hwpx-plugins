@@ -22,10 +22,12 @@
 
 ```python
 # W1 문서 읽기
+import importlib.util
 from hwpx import HwpxDocument
 
 P = {"src": "/mnt/user-data/uploads/input.hwpx"}
 
+AUTOMATION = globals().get("AUTOMATION", importlib.util.find_spec("hwpx_automation") is not None)
 doc = HwpxDocument.open(P["src"])
 if AUTOMATION:  # 시작 절차가 정한다. Markdown 내보내기는 python-hwpx-automation에 있다
     from hwpx_automation.markdown import to_markdown
@@ -74,6 +76,8 @@ if ext.lower() != ".hwpx":  # .hwp는 읽기만 한다. 결과는 늘 .hwpx
 if same_file(P["out"], P["src"]):
     raise SystemExit("원본과 같은 파일에는 저장하지 않는다. 다른 out 경로를 받는다.")
 pairs = list(P["replacements"].items())
+if not pairs:
+    raise SystemExit("바꿀 문구(replacements)가 비어 있다. 바꿀 원문과 새 글을 사용자에게 확인한다.")
 if any(old == "" for old, _ in pairs):
     raise SystemExit("빈 원문은 바꿀 수 없다: 바꿀 글을 사용자에게 확인한다.")
 chained = [(a, b) for a, _ in pairs for b, new_b in pairs if a != b and (a in new_b or a in b)]
@@ -135,7 +139,7 @@ for old, new in pairs:
 
 ```python
 # W3 표 라벨 칸 채우기
-import os, tempfile
+import importlib.util, os, tempfile
 from hwpx import HwpxDocument, PreservationDowngradeError
 
 P = {
@@ -145,6 +149,7 @@ P = {
     "directions": {},  # 예: {"학교명": "down"} — 기존 값을 바꾸거나 방향이 정해지지 않을 때만
 }
 
+AUTOMATION = globals().get("AUTOMATION", importlib.util.find_spec("hwpx_automation") is not None)
 if not AUTOMATION:  # 라벨 찾기·경로 채우기는 python-hwpx-automation에 있다
     raise SystemExit("이 환경에서는 표 라벨 칸 채우기(W3)를 쓸 수 없다. 저장하지 않았다.")
 from hwpx_automation.forms import fill_by_path, find_cell_by_label
@@ -221,7 +226,8 @@ for label, value in P["values"].items():
         problems.append(f"{label}: 이 줄에는 누름틀이 있다(번호 {in_row}). W4로 누름틀 번호를 골라 채운다.")
         continue
     else:
-        paths[f"{label} > {chosen}"] = value
+        escaped_label = label.replace("\\", "\\\\").replace(">", "\\>")
+        paths[f"{escaped_label} > {chosen}"] = value
     targets[label] = where
 
 if problems:
@@ -250,7 +256,7 @@ try:
     after = {t["table_index"]: t for t in reopened.tables.map()["tables"]}
     for label, (table_index, row, col) in targets.items():
         cell = next(c for c in after[table_index]["cells"] if c["row"] == row and c["col"] == col)
-        if cell["text"].strip() != P["values"][label]:
+        if cell["text"].strip() != str(P["values"][label]).strip():
             raise SystemExit(f"재개봉 확인 실패: {label} = {cell['text']!r}")
     wrong = {i: reopened.fields.all[i].value for i, v in by_field.items() if reopened.fields.all[i].value != v}
     if wrong:
@@ -358,9 +364,8 @@ print("저장 등급:", report.actual_mode, "/ 저장 검사 통과:", report.ok
 
 ```python
 # W5 새 문서 만들기
-import os, tempfile
+import importlib.util, os, tempfile
 from hwpx import HwpxDocument
-from hwpx_automation import api
 
 P = {
     "out": "/mnt/user-data/outputs/새문서.hwpx",
@@ -390,6 +395,16 @@ P = {
     },
 }
 
+AUTOMATION = globals().get("AUTOMATION", importlib.util.find_spec("hwpx_automation") is not None)
+if not AUTOMATION:
+    raise SystemExit("이 환경에서는 새 문서 만들기(W5)를 쓸 수 없다. 저장하지 않았다.")
+from hwpx_automation import api
+
+root, ext = os.path.splitext(P["out"])
+if ext.lower() != ".hwpx":  # .hwp는 읽기만 한다. 결과는 늘 .hwpx
+    P["out"] = root + ".hwpx"
+    print("결과는 .hwpx로 저장한다:", P["out"])
+
 report = api.validate_document_plan(P["plan"])
 if not report.ok:
     raise SystemExit("문서 계획 오류:\n" + "\n".join(f"- {i.path}: {i.message} → {i.suggestion}" for i in report.issues))
@@ -402,18 +417,37 @@ fd, tmp = tempfile.mkstemp(  # 새 이름(O_EXCL): 이미 있는 파일과 겹�
 os.close(fd)
 done = False
 try:
-    api.create_document_from_plan(P["plan"]).save(tmp, format="hwpx")
-    text = HwpxDocument.open(tmp).text.plain()
-    needed = [b["text"] for b in P["plan"]["blocks"] if b["type"] in ("heading", "paragraph")]
-    absent = [t for t in needed if t not in text]
+    save_report = api.create_document_from_plan(P["plan"]).save(tmp, format="hwpx")
+    reopened = HwpxDocument.open(tmp)
+    text = reopened.text.plain()
+    needed = []
+    for block in P["plan"]["blocks"]:
+        kind = block.get("type")
+        if kind in ("heading", "paragraph", "memo") and block.get("text"):
+            needed.append(str(block["text"]))
+        elif kind == "bullets":
+            needed.extend(str(item) for item in block.get("items", []) if item)
+    absent = [item for item in needed if item not in text]
+    table_text = "\n".join(
+        cell["text"]
+        for table in reopened.tables.map().get("tables", [])
+        for cell in table.get("cells", [])
+    )
+    for block in P["plan"]["blocks"]:
+        if block.get("type") == "table":
+            for row in block.get("rows", []):
+                for val in row.values():
+                    val_str = str(val).strip()
+                    if val_str and val_str not in table_text:
+                        absent.append(val_str)
     if absent:
-        raise SystemExit(f"재개봉 확인 실패: 빠진 문단 {absent}")
+        raise SystemExit(f"재개봉 확인 실패: 빠진 내용 {absent}")
     os.replace(tmp, P["out"])
     done = True
 finally:
     if not done and os.path.exists(tmp):
         os.remove(tmp)
-print("재개봉 확인 통과:", P["out"])
+print("저장 등급:", save_report.actual_mode, "/ 저장 검사 통과:", save_report.ok, "/ 재개봉 확인 통과:", P["out"])
 print(text[:3000])
 ```
 

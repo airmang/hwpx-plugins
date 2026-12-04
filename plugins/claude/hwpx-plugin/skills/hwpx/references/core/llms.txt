@@ -8,13 +8,8 @@
 > verified to open in real Hancom Office over a frozen corpus (measured
 > 2026-07-19 — the published corpus metrics page carries the exact
 > measurement stack and date). Install: `pip install python-hwpx` (Python 3.10–3.14, only
-> dependency is lxml). In a sandbox without PyPI access (e.g. a ChatGPT chat),
-> install the wheel the user uploaded from GitHub Releases instead:
-> `pip install /mnt/data/python_hwpx-*.whl` (adjust the upload path to the
-> runtime; if `import lxml` fails, ask for an lxml wheel too). If nothing was
-> uploaded but you can fetch GitHub Actions artifacts, the artifact
-> `python-hwpx-wheel` on airmang/python-hwpx (workflow "Wheel artifact") holds
-> the latest released wheel plus SHA256SUMS. License: Apache-2.0.
+> dependency is lxml; when used via the `hwpx` skill, follow the exact pinned
+> versions in `SKILL.md`). License: Apache-2.0.
 
 Use the API paths below rather than inferring names from python-docx.
 

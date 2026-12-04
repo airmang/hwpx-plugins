@@ -17,6 +17,10 @@ description: 한/글 문서(.hwpx·.hwp)를 읽고, 문구를 바꾸고, 표의 
 ```python
 import importlib, importlib.metadata as metadata, json, os, subprocess, sys
 
+for _stream in (sys.stdout, sys.stderr):
+    if hasattr(_stream, "reconfigure"):
+        _stream.reconfigure(encoding="utf-8", errors="replace")
+
 EXPECTED = {"python-hwpx": "7.0.3", "python-hwpx-automation": "8.0.2"}
 SANDBOX = os.path.isdir("/mnt/user-data")  # claude.ai·Claude 앱의 코드 실행 환경
 
@@ -62,7 +66,7 @@ print("첨부 폴더:", IN_DIR, sorted(os.listdir(IN_DIR))[:20])
 print("결과 폴더:", OUT_DIR)
 ```
 
-- 설치하는 것은 위 두 패키지의 고정된 판과, 환경에 없을 때 그 의존 패키지(`lxml`, `pydantic`)뿐이다.
+- 설치하는 것은 위 두 패키지의 고정된 판과, 환경에 없을 때 그 의존 패키지(`lxml`, `pydantic` 및 그 하위 의존 패키지 — Python 3.10에서는 `tomli` 포함)뿐이다.
   다른 버전이나 다른 출처에서 받지 않는다.
 - 설치가 실패하면(네트워크가 막힌 환경 등) 출력을 그대로 알리고 멈춘다. XML을 직접 고치는 식으로 우회하지 않는다.
 - `AUTOMATION`이 거짓이면 W1·W2·W4만 쓸 수 있다(W1은 표 모양 없는 일반 글로 읽는다). 표 라벨 칸 채우기(W3)와

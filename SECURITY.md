@@ -22,9 +22,12 @@ details and ask the maintainer for a private reporting channel.
 
 ## Supply-chain controls
 
-GitHub Actions are pinned to full commit SHAs, Dependabot monitors action updates and
-the Claude bundle's locked runtime (`packaging/templates/claude-runtime/uv.lock`), the
-Claude runtime refresh bot opens a pull request for maintainer review instead of writing to `main`,
-pull requests receive dependency review, and CodeQL scans the Python launchers and
-automation scripts. CI publishes a CycloneDX JSON SBOM for the tested runtime
-environment. Generated host bundles must match their canonical templates.
+GitHub Actions in this distribution catalogue repository are pinned to full commit
+SHAs, Dependabot monitors GitHub Actions updates, pull requests receive dependency
+review, and CI checks that private vulnerability reporting stays enabled.
+
+Source-level supply-chain controls — including Dependabot updates for `uv.lock`,
+Claude runtime refresh PRs, CodeQL scanning of Python launchers and scripts,
+CycloneDX JSON SBOM generation, and bundle-to-template validation — run in the
+source repository [`airmang/python-hwpx-automation`](https://github.com/airmang/python-hwpx-automation)
+under `plugins-src/`.
